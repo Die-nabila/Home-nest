@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9dcec">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Home Nest</title>
+<style>
+:root{--bg:#f3f8fc;--card:#fff;--ink:#1f2f46;--mut:#6b7f99;--pow:#c9dcec;--sky:#e3f0fa;--ice:#eef6fc;--acc:#5b8db8;--acc2:#3f6f9c;--clean:#8fc1e3;--dirty:#7d8fb0;--warn:#d98c7a;--sh:0 2px 10px rgba(63,111,156,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-x]){--bg:#f3f8fc}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top)}
+header{position:sticky;top:0;z-index:5;background:var(--pow);padding:12px 16px 10px;box-shadow:var(--sh)}
+header h1{font-size:19px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.tools{display:flex;gap:8px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--pow);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--sh);display:flex;gap:10px;align-items:center}
+.card .b{flex:1;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--mut)}
+.thumb{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--sky);flex:none}
+.bar{height:8px;border-radius:6px;background:var(--sky);overflow:hidden;display:flex;margin-top:6px}
+.bar i{display:block;height:100%}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--sky);color:var(--acc2)}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.plus{width:42px;height:42px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;line-height:1;cursor:pointer;flex:none;box-shadow:var(--sh)}
+.plus:disabled{opacity:.35}
+.ic{border:0;background:var(--ice);border-radius:10px;width:36px;height:36px;cursor:pointer;color:var(--acc2);flex:none}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--sky);color:var(--acc2)}
+.tag.low{background:#f6e3de;color:#a4533f}
+h3{font-size:14px;color:var(--acc2);margin:16px 4px 8px}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 12px rgba(63,111,156,.14);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;padding:10px 4px 8px;color:var(--mut);font-size:12px;cursor:pointer}
+nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc2);font-weight:600}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;border-radius:28px;padding:14px 20px;box-shadow:0 4px 14px rgba(63,111,156,.35)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.chips button{flex:none;border:0;border-radius:20px;padding:6px 12px;background:#fff;color:var(--acc2);cursor:pointer}
+.chips button.on{background:var(--acc);color:#fff}
+dialog{border:0;border-radius:20px;padding:18px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(31,47,70,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(31,47,70,.35)}
+dialog h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.step{display:flex;align-items:center;gap:6px}
+.step b{min-width:22px;text-align:center}
+.tag.man{background:#fff;border:1px solid var(--pow)}
+.done .name{text-decoration:line-through;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="title">Inventory</span>
+    <span class="tools"><button class="ic" data-a="settings" title="Settings" aria-label="Settings">⚙</button><button class="ic" data-a="export" title="Export data" aria-label="Export data">⤓</button><button class="ic" data-a="import" title="Import data" aria-label="Import data">⤒</button></span></h1>
+  <div id="filters"></div>
+</header>
+<main id="main"></main>
+<button class="btn fab" id="fab" data-a="add">+ Add</button>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept="application/json" hidden>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={cats:['Personal care','Oral care','Cleaning','Health','Household'],inv:[],clothes:[],shop:[],laundry:[],settings:{thr:30}};
+let tab='inv',q='',fcat='',az=true,wash={};
+const FR=[['Empty',0],['¼',.25],['⅓',1/3],['½',.5],['⅔',2/3],['¾',.75],['Full',1]];
+const TABS=[['inv','Inventory','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'],['clothes','Clothes','<path d="M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z"/>'],['laundry','Laundry','<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 7h.01M11 7h.01"/>'],['shop','Shopping','<path d="M5 6h15l-2 9H7z"/><path d="M5 6L4 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>']];
+// ---------- storage (IndexedDB) ----------
+const db=new Promise((res,rej)=>{const r=indexedDB.open('homenest',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){try{const d=await db;return await new Promise(r=>{const g=d.transaction('kv').objectStore('kv').get('state');g.onsuccess=()=>r(g.result);g.onerror=()=>r(null)})}catch{return null}}
+async function save(){try{const d=await db;d.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch{toast('Could not save on this device')}}
+const commit=()=>{sync();save();render()};
+function norm(d){const cl=d.clothes||[];S={cats:d.cats||S.cats,inv:d.inv||[],clothes:cl,shop:d.shop||[],settings:{thr:+(d.settings&&d.settings.thr)||30},laundry:d.laundry||cl.filter(c=>c.dirty>0).map(c=>({id:c.id,manual:true}))}}
+function markLaundry(id){const e=S.laundry.find(x=>x.id===id);if(e)e.manual=true;else S.laundry.push({id,manual:true})}
+// automatic threshold sync: exact quantities, never rounded percentages
+function sync(){const t=S.settings.thr;
+  S.inv.forEach(i=>{if(!low(i)){i.noAuto=false;S.shop=S.shop.filter(s=>!(s.invId===i.id&&s.auto&&!s.done))}
+    else if(!i.noAuto&&!S.shop.some(s=>s.invId===i.id&&!s.done))S.shop.push({id:uid(),name:i.name,cat:i.cat,qty:'1',done:false,invId:i.id,auto:true});
+    S.shop.forEach(s=>{if(s.invId===i.id&&s.auto){s.name=i.name;s.cat=i.cat}})});
+  S.laundry=S.laundry.filter(e=>{const c=S.clothes.find(x=>x.id===e.id);return c&&c.dirty>0&&(e.manual||c.dirty*100>=t*c.total-1e-9)});
+  S.clothes.forEach(c=>{if(c.total>0&&c.dirty>0&&c.dirty*100>=t*c.total-1e-9&&!S.laundry.some(e=>e.id===c.id))S.laundry.push({id:c.id,manual:false})})}
+function settingsForm(){dlg(`<h2>Settings</h2><label>Automatic threshold (%)</label><input name="t" type="number" min="1" max="100" step="1" value="${S.settings.thr}"><p class="sub">Inventory items at or below this level are added to the shopping list. Clothing types with at least this share dirty are added to laundry. Manual additions are always kept.</p>`,f=>{S.settings.thr=Math.min(100,Math.max(1,parseFloat(f.t.value)||30));commit()})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+// ---------- helpers ----------
+function lvl(i){return i.mode==='frac'?i.v:i.mode==='pct'?i.v/100:Math.min(1,i.v/Math.max(i.max||1,1))}
+function low(i){return lvl(i)*100<=S.settings.thr+1e-9}
+function qlabel(i){if(i.mode==='pct')return Math.round(i.v)+'%';if(i.mode==='num')return i.v+(i.unit?' '+i.unit:'');return FR.reduce((a,b)=>Math.abs(b[1]-i.v)<Math.abs(a[1]-i.v)?b:a)[0]}
+const cmp=(a,b)=>a.name.localeCompare(b.name);
+function dlg(html,onok,ok='Save'){const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}<div class="acts"><button type="button" class="btn alt" data-c>Cancel</button>${ok?`<button class="btn" value="ok">${ok}</button>`:''}</div></form>`;
+  d.querySelector('[data-c]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();if(onok&&onok(d.querySelector('form'))===false)return;d.close()};
+  d.showModal();return d}
+function confirmBox(msg,fn,ok='Delete'){dlg(`<h2>Are you sure?</h2><p>${esc(msg)}</p>`,()=>{fn()},ok)}
+function catSelect(sel){return `<select name="cat">${S.cats.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">+ New category…</option></select><input name="newcat" placeholder="New category name" hidden style="margin-top:6px">`}
+function bindCat(f){const s=f.cat;s.onchange=()=>{f.newcat.hidden=s.value!=='__new';if(!f.newcat.hidden)f.newcat.focus()}}
+function readCat(f){if(f.cat.value!=='__new')return f.cat.value;const n=f.newcat.value.trim()||'Other';if(!S.cats.includes(n))S.cats.push(n);return n}
+function shrink(file){return new Promise(r=>{const img=new Image,u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,160/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.7))};img.onerror=()=>r(null);img.src=u})}
+// ---------- inventory ----------
+function invForm(it){const n=!it;it=it||{mode:'frac',v:1,max:1,unit:''};let img=it.img||null;
+  const valHtml=m=>m==='frac'?`<select name="v">${FR.map(([l,x])=>`<option value="${x}" ${Math.abs(x-it.v)<.01&&it.mode==='frac'?'selected':''}>${l}</option>`).join('')}</select>`:m==='pct'?`<input name="v" type="number" min="0" max="100" value="${it.mode==='pct'?it.v:100}">`:`<div class="row"><input name="v" type="number" min="0" step="any" value="${it.mode==='num'?it.v:1}"><input name="unit" placeholder="bottles, pieces…" value="${esc(it.unit||'')}"></div><label>Full quantity</label><input name="max" type="number" min="0" step="any" value="${it.mode==='num'?(it.max||it.v):1}">`;
+  const d=dlg(`<h2>${n?'New item':'Edit item'}</h2><label>Name</label><input name="name" required value="${esc(it.name||'')}"><label>Category</label>${catSelect(it.cat||S.cats[0])}<label>Quantity type</label><select name="mode"><option value="frac">Fraction</option><option value="pct">Percentage</option><option value="num">Number</option></select><label>Remaining</label><div id="val">${valHtml(it.mode)}</div><label>Notes</label><textarea name="notes" rows="2">${esc(it.notes||'')}</textarea><label>Photo (optional)</label><input type="file" name="img" accept="image/*">`,f=>{
+    const m=f.mode.value,v=parseFloat(f.v.value)||0;const o={...it,name:f.name.value.trim(),cat:readCat(f),mode:m,v,notes:f.notes.value.trim(),img,unit:m==='num'?f.unit.value.trim():''};
+    o.max=m==='num'?(Math.max(v,parseFloat(f.max.value)||0)||1):1;
+    if(n){o.id=uid();S.inv.push(o)}else S.inv[S.inv.findIndex(x=>x.id===it.id)]=o;commit()});
+  const f=d.querySelector('form');f.mode.value=it.mode;bindCat(f);
+  f.mode.onchange=()=>{$('#val').innerHTML=valHtml(f.mode.value)};
+  f.img.onchange=async()=>{if(f.img.files[0])img=await shrink(f.img.files[0])}}
+function invList(){let l=S.inv.filter(i=>(!fcat||i.cat===fcat)&&i.name.toLowerCase().includes(q));l.sort((a,b)=>az?cmp(a,b):0);
+  if(!l.length)return `<div class="empty">${S.inv.length?'No matches.':'Nothing here yet. Tap “+ Add” to track your first product.'}</div>`;
+  return l.map(i=>`<div class="card">${i.img?`<img class="thumb" src="${i.img}" alt="">`:`<div class="thumb"></div>`}<div class="b"><div class="name">${esc(i.name)}</div><div class="sub">${esc(i.cat)} · ${esc(qlabel(i))} ${low(i)?'<span class="tag low">Low</span>':''}</div>${i.notes?`<div class="sub">${esc(i.notes)}</div>`:''}<div class="bar"><i style="width:${lvl(i)*100}%;background:${low(i)?'var(--warn)':'var(--clean)'}"></i></div></div><button class="ic" data-a="editinv" data-id="${i.id}" aria-label="Edit">✎</button><button class="ic" data-a="delinv" data-id="${i.id}" aria-label="Delete">🗑</button><button class="plus" data-a="toshop" data-id="${i.id}" aria-label="Add ${esc(i.name)} to shopping list">+</button></div>`).join('')}
+function toShop(id){const i=S.inv.find(x=>x.id===id);const e=S.shop.find(s=>s.invId===id&&!s.done);if(e){if(e.auto){e.auto=false;toast('Kept on your list as a manual item');return commit()}return toast(`${i.name} is already on your list`)}
+  S.shop.push({id:uid(),name:i.name,cat:i.cat,qty:'1',done:false,invId:id});toast(`${i.name} added to shopping list`);commit()}
+// ---------- clothes ----------
+function clothForm(c){const n=!c;c=c||{total:1,clean:1};
+  dlg(`<h2>${n?'New clothing item':'Edit clothing item'}</h2><label>Name</label><input name="name" required value="${esc(c.name||'')}"><div class="row"><div><label>Total owned</label><input name="total" type="number" min="0" value="${c.total}"></div><div><label>Clean</label><input name="clean" type="number" min="0" value="${c.clean}"></div></div><p class="sub">Dirty is calculated: total − clean.</p>`,f=>{
+    const t=Math.max(0,parseInt(f.total.value)||0),cl=Math.min(t,Math.max(0,parseInt(f.clean.value)||0));
+    if(n)S.clothes.push({id:uid(),name:f.name.value.trim(),total:t,clean:cl,dirty:t-cl});else Object.assign(c,{name:f.name.value.trim(),total:t,clean:cl,dirty:t-cl});commit()})}
+function clothList(){const l=S.clothes.filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>az?cmp(a,b):0);
+  if(!l.length)return `<div class="empty">Add the clothes you own, then track what’s clean and dirty.</div>`;
+  return l.map(c=>`<div class="card"><div class="b"><div class="name">${esc(c.name)} <span class="sub">× ${c.total}</span></div><div class="sub">${c.clean} clean · ${c.dirty} dirty</div><div class="bar"><i style="width:${c.total?c.clean/c.total*100:0}%;background:var(--clean)"></i><i style="width:${c.total?c.dirty/c.total*100:0}%;background:var(--dirty)"></i></div></div><button class="ic" data-a="editcl" data-id="${c.id}" aria-label="Edit">✎</button><button class="ic" data-a="delcl" data-id="${c.id}" aria-label="Delete">🗑</button><button class="plus" data-a="todirty" data-id="${c.id}" ${c.clean<1?'disabled':''} aria-label="Move one ${esc(c.name)} to laundry">+</button></div>`).join('')}
+// ---------- laundry ----------
+function laundryList(){const l=S.laundry.map(e=>({...S.clothes.find(c=>c.id===e.id),m:e.manual})).filter(c=>c.name).sort(cmp);
+  const tot=l.reduce((a,c)=>a+c.dirty,0);
+  if(!l.length)return `<div class="empty">Nothing in laundry. Types appear here automatically once ${S.settings.thr}% of them are dirty, or when you add them.</div>`;
+  const sel=l.reduce((a,c)=>a+Math.min(wash[c.id]||0,c.dirty),0);
+  return `<div class="row" style="margin-bottom:10px"><button class="btn" data-a="washsel" ${sel?'':'disabled'}>Wash selected (${sel})</button><button class="btn alt" data-a="washall">Wash all (${tot})</button></div>`+l.map(c=>{const w=Math.min(wash[c.id]||0,c.dirty);return `<div class="card"><div class="b"><div class="name">${esc(c.name)}</div><div class="sub">${c.dirty} of ${c.total} dirty · washing now: ${w} <span class="tag ${c.m?'man':''}">${c.m?'Manual':'Auto'}</span></div></div><div class="step"><button class="ic" data-a="wm" data-id="${c.id}" aria-label="Wash fewer">−</button><b>${w}</b><button class="ic" data-a="wp" data-id="${c.id}" aria-label="Wash more">+</button></div><button class="ic" data-a="ws" data-id="${c.id}" title="Select all ${esc(c.name)}" aria-label="Select all">✓</button><button class="ic" data-a="unl" data-id="${c.id}" title="Remove from laundry (back to clean)" aria-label="Remove from laundry">×</button></div>`}).join('')+`<p class="sub" style="text-align:center">Use − / + (or ✓ for all) to pick how many to wash.<br>× puts one item back in clean.</p>`}
+function washDo(map){let n=0;S.clothes.forEach(c=>{const k=Math.min(map[c.id]||0,c.dirty);if(k>0){c.dirty-=k;c.clean+=k;n+=k}});wash={};toast(n+' item'+(n>1?'s':'')+' washed');commit()}
+function addLaundry(){const l=S.clothes.filter(c=>c.clean>0||c.dirty>0);if(!l.length)return toast('Add clothes first');
+  dlg(`<h2>Add to laundry</h2><label>Clothing</label><select name="c">${l.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.clean} clean, ${c.dirty} dirty)</option>`).join('')}</select><label>Move from clean to dirty</label><input name="n" type="number" min="0" value="1">`,f=>{
+    const c=S.clothes.find(x=>x.id===f.c.value),n=Math.min(c.clean,Math.max(0,parseInt(f.n.value)||0));if(c.dirty+n<1){toast('Nothing to add');return false}c.clean-=n;c.dirty+=n;markLaundry(c.id);commit()})}
+// ---------- shopping ----------
+function shopForm(s){const n=!s;s=s||{};
+  dlg(`<h2>${n?'Add product':'Edit product'}</h2><label>Name</label><input name="name" required value="${esc(s.name||'')}"><label>Category</label>${catSelect(s.cat||S.cats[0])}<label>Quantity</label><input name="qty" value="${esc(s.qty||'1')}">`,f=>{
+    const o={name:f.name.value.trim(),cat:readCat(f),qty:f.qty.value.trim()||'1'};if(n)S.shop.push({id:uid(),done:false,...o});else Object.assign(s,o);commit()});bindCat($('#dlg form'))}
+function shopList(){const f=S.shop.filter(s=>s.name.toLowerCase().includes(q)&&(!fcat||s.cat===fcat));const act=f.filter(s=>!s.done),dn=f.filter(s=>s.done);
+  if(!S.shop.length)return `<div class="empty">Your list is empty. Use + in Inventory or “+ Add”.</div>`;
+  const row=s=>`<div class="card ${s.done?'done':''}"><input type="checkbox" style="width:24px;height:24px;flex:none" ${s.done?'checked':''} data-a="buy" data-id="${s.id}" aria-label="Purchased"><div class="b"><div class="name">${esc(s.name)}</div><div class="sub">Qty ${esc(s.qty)} · <span class="tag ${s.auto?'':'man'}">${s.auto?'Auto · below '+S.settings.thr+'%':'Manual'}</span></div></div><button class="ic" data-a="editsh" data-id="${s.id}" aria-label="Edit">✎</button><button class="ic" data-a="delsh" data-id="${s.id}" aria-label="Remove">×</button></div>`;
+  let h='';[...new Set(act.map(s=>s.cat))].sort().forEach(c=>{h+=`<h3>${esc(c)}</h3>`+act.filter(s=>s.cat===c).sort(cmp).map(row).join('')});
+  if(!act.length)h+=`<div class="empty">Everything is bought 🎉</div>`;
+  if(dn.length)h+=`<h3>Purchased (${dn.length}) <button class="btn sm alt" data-a="clearbought" style="margin-left:8px">Clear</button></h3>`+dn.map(row).join('');return h}
+function bought(id){const s=S.shop.find(x=>x.id===id);if(s.done){s.done=false;return commit()}s.done=true;s.auto=false;const it=S.inv.find(x=>x.id===s.invId);if(it)it.noAuto=true;commit();if(!it)return;
+  const d=dlg(`<h2>Restock ${esc(it.name)}?</h2><p>Update your inventory for this item?</p><div class="acts" style="flex-direction:column"><button type="button" class="btn" data-r="full">Reset to full</button><button type="button" class="btn alt" data-r="set">Set quantity myself</button><button type="button" class="btn alt" data-r="no">Leave inventory unchanged</button></div>`,null,'');
+  d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{d.close();const r=b.dataset.r;if(r==='full'){it.v=it.mode==='frac'?1:it.mode==='pct'?100:Math.max(it.max||1,it.v);it.max=it.mode==='num'?it.v:1;toast(it.name+' reset to full');commit()}else if(r==='set')invForm(it)})}
+// ---------- render ----------
+function render(){
+  $('#title').textContent={inv:'Inventory',clothes:'Clothes',laundry:'Laundry',shop:'Shopping List'}[tab];
+  $('#nav').innerHTML=TABS.map(([k,l,p])=>`<button data-t="${k}" class="${k===tab?'on':''}"><svg viewBox="0 0 24 24">${p}</svg>${l}</button>`).join('');
+  const cats=tab==='inv'||tab==='shop'?S.cats:[];
+  $('#filters').innerHTML=tab==='laundry'?'':`<div class="row"><input id="q" type="search" placeholder="Search…" value="${esc(q)}" aria-label="Search"><button class="btn alt sm" data-a="az" title="Sort A–Z">${az?'A–Z':'Added'}</button></div>${cats.length?`<div class="chips"><button class="${fcat?'':'on'}" data-f="">All</button>${cats.map(c=>`<button class="${fcat===c?'on':''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}`;
+  $('#main').innerHTML={inv:invList,clothes:clothList,laundry:laundryList,shop:shopList}[tab]();
+  $('#fab').textContent=tab==='laundry'?'+ Add to laundry':'+ Add';
+  const qi=$('#q');if(qi&&document.activeElement===document.body&&q){}
+}
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.toLowerCase();const p=e.target.selectionStart;$('#main').innerHTML={inv:invList,clothes:clothList,shop:shopList}[tab]()}});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;q='';fcat='';return render()}
+  const fb=e.target.closest('[data-f]');if(fb){fcat=fb.dataset.f;return render()}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  const c=S.clothes.find(x=>x.id===id);
+  switch(a){
+    case'add':tab==='inv'?invForm():tab==='clothes'?clothForm():tab==='laundry'?addLaundry():shopForm();break;
+    case'az':az=!az;render();break;
+    case'editinv':invForm(S.inv.find(x=>x.id===id));break;
+    case'delinv':confirmBox('Delete this item from your inventory?',()=>{S.inv=S.inv.filter(x=>x.id!==id);S.shop=S.shop.filter(s=>!(s.invId===id&&s.auto));S.shop.forEach(s=>{if(s.invId===id)delete s.invId});commit()});break;
+    case'toshop':toShop(id);break;
+    case'editcl':clothForm(c);break;
+    case'delcl':confirmBox('Delete “'+c.name+'” and its counts?',()=>{S.clothes=S.clothes.filter(x=>x.id!==id);commit()});break;
+    case'todirty':if(c.clean<1)return;c.clean--;c.dirty++;markLaundry(c.id);toast(c.name+' added to laundry');commit();break;
+    case'wp':wash[id]=Math.min(c.dirty,(wash[id]||0)+1);render();break;
+    case'wm':wash[id]=Math.max(0,(wash[id]||0)-1);render();break;
+    case'ws':wash[id]=c.dirty;render();break;
+    case'unl':confirmBox('Put one '+c.name+' back to clean without washing?',()=>{c.dirty--;c.clean++;commit()},'Put back');break;
+    case'washsel':washDo(wash);break;
+    case'washall':{const m={};S.laundry.forEach(e=>{const x=S.clothes.find(c=>c.id===e.id);if(x)m[x.id]=x.dirty});confirmBox('Mark everything in laundry as washed?',()=>washDo(m),'Wash all');break}
+    case'buy':bought(id);break;
+    case'editsh':shopForm(S.shop.find(x=>x.id===id));break;
+    case'delsh':{const s=S.shop.find(x=>x.id===id),i=s&&S.inv.find(x=>x.id===s.invId);if(s&&s.auto&&i)i.noAuto=true;S.shop=S.shop.filter(x=>x.id!==id);commit();break}
+    case'clearbought':confirmBox('Remove all purchased items from the list?',()=>{S.shop=S.shop.filter(x=>!x.done);commit()},'Clear');break;
+    case'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'homenest',v:1,date:new Date().toISOString(),data:S},null,1)],{type:'application/json'}));a.download='home-nest-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Backup downloaded');break}
+    case'settings':settingsForm();break;
+    case'import':$('#file').click();break}
+});
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),d=j.data||j;if(!Array.isArray(d.inv)||!Array.isArray(d.clothes)||!Array.isArray(d.shop))throw 0;
+    confirmBox('Importing replaces everything currently in the app.',()=>{norm(d);wash={};commit();toast('Data imported')},'Replace data')}
+  catch{toast('This file is not a valid backup')}};
+(async()=>{const d=await load();if(d)norm(d);sync();render();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>
